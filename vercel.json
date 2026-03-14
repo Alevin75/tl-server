@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "api/*.js",
+      "use": "@vercel/node"
+    }
+  ],
+  "env": {
+    "CLIENT_ID": "api_connection_c265a_bb3d1bfb15",
+    "CLIENT_SECRET": "XoeaiSexeqLvYrnlIutfRxBFGxsx2Bxt"
+  }
+}

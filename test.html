@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Тест поиска цен</title>
+</head>
+<body>
+    <h3>Проверка API TravelLine</h3>
+    
+    <label>Дата заезда: <input type="date" id="checkin" value="2024-06-01"></label><br><br>
+    <label>Дата выезда: <input type="date" id="checkout" value="2024-06-03"></label><br><br>
+    <label>Гостей: <input type="number" id="adults" value="2"></label><br><br>
+    
+    <button onclick="search()">Поиск</button>
+    
+    <pre id="result" style="background:#f4f4f4; padding:10px; margin-top:20px;"></pre>
+
+    <script>
+        async function search() {
+            const result = document.getElementById('result');
+            result.textContent = 'Загрузка...';
+            
+            try {
+                const response = await fetch('http://localhost:3000/api/search', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        checkin: document.getElementById('checkin').value,
+                        checkout: document.getElementById('checkout').value,
+                        adults: parseInt(document.getElementById('adults').value)
+                    })
+                });
+                
+                const data = await response.json();
+                result.textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                result.textContent = 'Ошибка: ' + error.message;
+            }
+        }
+    </script>
+</body>
+</html>
