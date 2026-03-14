@@ -1,6 +1,7 @@
-const express = require('express');
-const axios = require('axios');
-const cors = require('cors');
+import express from 'express';
+import axios from 'axios';
+import cors from 'cors';
+
 const app = express();
 
 app.use(cors());
@@ -8,7 +9,7 @@ app.use(express.json());
 
 const TL_CONFIG = {
   clientId: 'api_connection_c265a_bb3d1bfb15',
-  clientSecret: 'XoeaiSexeqLvYrnlIutfRxBFGxsx2Bxt',  // ← вставь сюда
+  clientSecret: process.env.CLIENT_SECRET || 'XoeaiSexeqLvYrnlIutfRxBFGxsx2Bxt',
   propertyId: '51481'
 };
 
@@ -52,13 +53,12 @@ app.get('/api/hotel', async (req, res) => {
   }
 });
 
-// ПРАВИЛЬНЫЙ ПОИСК ЦЕН ИЗ ДОКУМЕНТАЦИИ
 app.get('/api/search', async (req, res) => {
   try {
     const token = await getToken();
     const { checkin, checkout, adults } = req.query;
     
-    console.log('Ищем цены:', { checkin, checkout, adults });
+    console.log('Поиск:', { checkin, checkout, adults });
     
     const response = await axios.get(
       `https://partner.tlintegration.com/api/search/v1/properties/${TL_CONFIG.propertyId}/room-stays`,
@@ -76,17 +76,12 @@ app.get('/api/search', async (req, res) => {
     
     res.json(response.data);
   } catch (error) {
-    console.error('Ошибка поиска:', error.response?.data || error.message);
-    res.status(500).json({ 
-      error: error.response?.data || error.message 
-    });
+    console.error('Ошибка:', error.response?.data || error.message);
+    res.status(500).json({ error: error.response?.data || error.message });
   }
 });
 
-const PORT = 3000;
-app.listen(PORT, () => {
-  console.log(`🚀 Сервер запущен`);
-  console.log(`📝 Тест: http://localhost:3000/api/test`);
-  console.log(`🏨 Отель: http://localhost:3000/api/hotel`);
-  console.log(`🔍 Поиск: http://localhost:3000/api/search?checkin=2024-06-01&checkout=2024-06-03&adults=2`);
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`🚀 Сервер запущен на порту ${PORT}`);
 });
